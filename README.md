@@ -1,2 +1,67 @@
-# credit-card-management-system
-CardAtlas — open-source credit-card management learning workspace with masked sample cards, statements, simulated transactions and payments, reporting, charts and guided onboarding. No real financial details or bank connection.
+<p align="center"><img src="logo.svg" width="390" alt="CardAtlas – credit card demo system"></p>
+
+# CardAtlas · Credit Card Management System
+
+A dependency-free, responsive open-source educational demo that illustrates card registry, sample statements, category analytics and simulated entry tracking. It uses fixed sample data. **Not a financial service, credit advice, payment processor, notification service, bank integration or actual account manager.** Never enter real card or financial information.
+
+[Open demo](https://vikram-pagadala.github.io/credit-card-management-system/) · [Discussions](https://github.com/Vikram-Pagadala/credit-card-management-system/discussions) · [Report a bug](https://github.com/Vikram-Pagadala/credit-card-management-system/issues)
+
+[Feature guide and walkthrough](GUIDE.md) · First visit opens the Quick guide; reopen from the workspace any time.
+
+## Ten implemented workflows
+
+| Workflow | Functional demo |
+|---|---|
+| Card registry | Three fixed sample card aliases with placeholder masked endings and limits. No full card numbers or credential input. |
+| Limits & utilization | Sample balance across fixed periods, limit difference and percentage; not credit scoring. |
+| Statements | Three sample periods: October–December 2026; charges, included fees, simulated entry total, outstanding, and due dates. |
+| Transaction register | 15 sample fixed charges, filterable by card, category and search. |
+| Due reminders | Local due, overdue, cleared and upcoming statuses against an adjustable example date; sends no notifications and schedules no alarms. |
+| Simulated payments | Record a sample entry within validated bounds; changes local statement totals only. No actual money movement or banking details. |
+| Recurring flags | Toggle local recurring markers; no subscription cancellation, scheduling or future charging. |
+| Fees and points | Fixed sample fee rows, arbitrary illustrative points rule (one point per whole dollar of each non-fee charge), no actual rewards or fee schedule. |
+| Reports & CSV | Category totals and synthetic register export with integer-cent columns. |
+| Demo history | Filter local setup, simulated entries and recurring flag activity. |
+
+Supporting controls include a dashboard, global period/reference date selection, local persistence, and reset. The original vector brand graphics are local and do not require external services.
+
+## Start locally
+
+Node 20+ for tests and Python 3 for a static server; no npm install needed.
+
+```sh
+npm test
+npm start
+```
+
+Open http://localhost:8000. Serve the files over HTTP because the interface uses local JavaScript modules.
+
+### Try the demo
+
+1. Inspect dashboard and three sample cards.
+2. Select November 2026 and see overdue sample statements relative to the fixed December 26 demo date.
+3. Open Simulated payments and record e.g. 10.01 against a sample outstanding statement. Check balance and history. This only creates a local example record.
+4. Browse December 2026 charges, filter by category, flag a recurring entry, and inspect sample fees/points and category reports.
+5. Download the synthetic CSV; reload to observe local persistence, or reset the data.
+
+## Calculation model and limitations
+
+All money is represented as integer cents. Statement charges sum sample transactions (including fees), simulated entry amount is subtracted to compute outstanding, and utilization is outstanding across all demo periods divided by the sample limit. Rounded percentages are display values only, not real scoring factors. Sample charge data is fixed; the adjustable reference date is used for due statuses and the simulated entry date, **not** an as-of balance snapshot.
+
+Dates require actual calendar values and a bounded example reference range. Simulated entry amounts must be positive and not greater than the local outstanding; entries are dated on or after the last sample charge for that card/period. Invalid saved data falls back to the deterministic seed. Points are arbitrary integers, not actual benefits and not redeemable.
+
+The browser's localStorage is neither secure, confidential nor authoritative. Entries and history are for demo use, may be altered or cleared, and can be visible on a shared browser. There is no authentication, background scheduling, card integration, actual processing or financial advice.
+
+Tests cover the pure model, storage validation, integer arithmetic, date/entry boundaries, report reconciliation and entry-module wiring with a simulated DOM. Real browser layout and assistive technology remain unverified.
+
+## Contributing
+
+Feedback and feature ideas are welcome via [GitHub Discussions](https://github.com/Vikram-Pagadala/credit-card-management-system/discussions); reproducible bugs go to [Issues](https://github.com/Vikram-Pagadala/credit-card-management-system/issues). See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+**Proposed, not implemented:** additional sample fixtures, automated real-browser accessibility testing and optional synthetic report views. Do not propose bank connection, credential collection, or real money transfer functionality for this educational demo.
+
+MIT © 2026 Vikram Pagadala
+
+## Dashboard analytics
+
+Dashboard charts show selected-period sample recorded entries versus outstanding charges, sample utilization for each card across all periods, and due-status counts against the demo reference date. These are local sample calculations, not credit advice or actual financial balances. The Share ideas on GitHub link opens the repository Discussions page.

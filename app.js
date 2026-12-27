@@ -1,18 +1,18 @@
 import {STORAGE_KEY,CARDS,PERIODS,CATEGORIES,initialState,loadState,transactions,statement,statementRows,utilization,dueStatus,setReference,selectPeriod,recordPayment,toggleRecurring,categoryTotals,exportTransactions,money,parseCents,dashboardCharts} from "./model.js";
 const $=id=>document.getElementById(id);
 const esc=value=>String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
-const labels={dashboard:"Dashboard",cards:"Card registry",usage:"Limits & usage",statements:"Statements",transactions:"Transactions",reminders:"Due reminders",payments:"Simulated payments",recurring:"Recurring flags",rewards:"Fees & points",reports:"Reports & export",history:"Demo history"};
+const labels={dashboard:"Dashboard",cards:"Card registry",usage:"Limits & usage",statements:"Statements",transactions:"Transactions",reminders:"Due reminders",payments:"Simulated payments",recurring:"Recurring flags",rewards:"Fees & points",reports:"Reports & export",history:"Activity history"};
 const shortcuts=[
  ["cards","▤","Card registry","Browse invented card aliases"],
  ["usage","◒","Limits & usage","Inspect sample balance ratios"],
  ["statements","▧","Statements","Review each period summary"],
  ["transactions","☷","Transaction register","Search and filter sample charges"],
  ["reminders","◷","Due reminders","Simulate due and overdue dates"],
- ["payments","✓","Simulated payments","Record a local demo entry"],
+ ["payments","✓","Simulated payments","Record a local sample entry"],
  ["recurring","↻","Recurring flags","Change sample subscription flags"],
  ["rewards","✧","Fees & points","Review arbitrary sample rules"],
  ["reports","▥","Reports & CSV","Analyze categories and export"],
- ["history","◫","Demo history","Filter local activity"]
+ ["history","◫","Activity history","Filter local activity"]
 ];
 let state,storage=true,view="dashboard",timer;
 try{state=loadState(localStorage.getItem(STORAGE_KEY));}catch{state=initialState();storage=false;}
@@ -23,7 +23,7 @@ const badge=info=>`<span class="badge ${info.kind}">${esc(info.label)}</span>`;
 function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));storage=true;}catch{storage=false;}}
 function toast(message){$("toast").textContent=message+(storage?"":" Browser storage unavailable; changes may not persist.");$("toast").hidden=false;clearTimeout(timer);timer=setTimeout(()=>$("toast").hidden=true,5000);}
 function switchView(next){if(!Object.hasOwn(labels,next))return;view=next;for(const section of document.querySelectorAll(".view"))section.hidden=section.id!==view;for(const button of document.querySelectorAll("[data-view]")){if(button.dataset.view===view)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current");}$("crumb").textContent=labels[view];render();}
-function cardHTML(card,mini=false){const usage=utilization(state,card.id);return `<article class="card ${card.color}"><div class="card-top"><span>${card.id}</span><span>DEMO</span></div><h3>${card.nickname}</h3><p class="mask">${card.mask}</p><p>${mini?"Demo balance":"Sample balance"}: ${money(usage.balance)}</p>${mini?"":`<p>Sample limit: ${money(card.limit)}</p><p>${card.network}</p>`}</article>`;}
+function cardHTML(card,mini=false){const usage=utilization(state,card.id);return `<article class="card ${card.color}"><div class="card-top"><span>${card.id}</span><span>SAMPLE</span></div><h3>${card.nickname}</h3><p class="mask">${card.mask}</p><p>${mini?"Sample balance":"Sample balance"}: ${money(usage.balance)}</p>${mini?"":`<p>Sample limit: ${money(card.limit)}</p><p>${card.network}</p>`}</article>`;}
 function dueRows(){return PERIODS.flatMap(period=>CARDS.map(card=>({card:card.id,period:period.id,...dueStatus(state,card.id,period.id),outstanding:statement(state,card.id,period.id).outstanding}))).sort((a,b)=>a.due.localeCompare(b.due)||a.card.localeCompare(b.card));}
 function renderCardInsights(){
  const d=dashboardCharts(state),s=d.selected;
@@ -31,7 +31,7 @@ function renderCardInsights(){
  const panel=(title,sub,content)=>`<article class="insight-card"><h2>${title}</h2><p>${sub}</p>${content}</article>`;
  const dueLabels={cleared:"Cleared",overdue:"Overdue",soon:"Due within 7 days",upcoming:"Upcoming"};
  const count=d.due.reduce((sum,r)=>sum+r.value,0);
- $("card-insights").innerHTML=panel("Statement reconciliation",periodName(state.selected)+" · sample cents",s.charges?row("Recorded demo",money(s.paid),100*s.paid/s.charges,0)+row("Outstanding",money(s.outstanding),100*s.outstanding/s.charges,1):'<p class="chart-empty">No sample charges this period.</p>')+
+ $("card-insights").innerHTML=panel("Statement reconciliation",periodName(state.selected)+" · sample cents",s.charges?row("Recorded sample",money(s.paid),100*s.paid/s.charges,0)+row("Outstanding",money(s.outstanding),100*s.outstanding/s.charges,1):'<p class="chart-empty">No sample charges this period.</p>')+
  panel("Sample limit usage","All periods · not credit scoring",d.usage.map((r,i)=>row(r.label,r.percent.toFixed(2)+"%",r.percent,i)).join("")||'<p class="chart-empty">No sample cards.</p>')+
  panel("Due status overview","All statements · "+esc(state.reference),count?d.due.map((r,i)=>row(dueLabels[r.label],r.value,100*r.value/count,i)).join(""):'<p class="chart-empty">No statements.</p>');
 }
@@ -53,7 +53,7 @@ function renderStatements(){
 function renderTransactions(){
  const card=$("tx-card").value||"all",category=$("tx-category").value||"all",query=$("tx-search").value.trim().toLowerCase();
  const rows=transactions(state,state.selected,card).filter(t=>(category==="all"||t.category===category)&&[t.id,t.merchant,t.category].some(s=>s.toLowerCase().includes(query)));
- $("tx-output").innerHTML=table(["Demo ID","Date","Sample card","Merchant","Category","Charge","Recurring flag"],rows.map(t=>[t.id,t.date,cardName(t.card),esc(t.merchant),esc(t.category),money(t.cents),t.recurring?"Flagged":"—"]));
+ $("tx-output").innerHTML=table(["Sample ID","Date","Sample card","Merchant","Category","Charge","Recurring flag"],rows.map(t=>[t.id,t.date,cardName(t.card),esc(t.merchant),esc(t.category),money(t.cents),t.recurring?"Flagged":"—"]));
 }
 function renderReminders(){$("reminder-output").innerHTML=table(["Sample card","Sample period","Due date","Outstanding","Local reminder"],dueRows().map(r=>[cardName(r.card),periodName(r.period),r.due,money(r.outstanding),badge(r)]));}
 function renderPayments(){
@@ -62,13 +62,13 @@ function renderPayments(){
  const rows=state.payments.filter(p=>p.period===state.selected);
  $("payment-list").innerHTML=table(["Entry","Card","Demo date","Amount"],rows.map(p=>[esc(p.id),cardName(p.card),esc(p.date),money(p.cents)]));
 }
-function renderRecurring(){$("recurring-output").innerHTML=table(["Demo ID","Merchant","Card","Amount","Local flag","Action"],transactions(state).map(t=>[t.id,esc(t.merchant),cardName(t.card),money(t.cents),t.recurring?'<span class="badge cleared">Recurring</span>':"Not flagged",`<button class="secondary" data-flag="${t.id}" aria-label="${t.recurring?"Remove":"Mark"} recurring flag for ${t.id}">${t.recurring?"Remove flag":"Mark recurring"}</button>`]));}
+function renderRecurring(){$("recurring-output").innerHTML=table(["Sample ID","Merchant","Card","Amount","Local flag","Action"],transactions(state).map(t=>[t.id,esc(t.merchant),cardName(t.card),money(t.cents),t.recurring?'<span class="badge cleared">Recurring</span>':"Not flagged",`<button class="secondary" data-flag="${t.id}" aria-label="${t.recurring?"Remove":"Mark"} recurring flag for ${t.id}">${t.recurring?"Remove flag":"Mark recurring"}</button>`]));}
 function renderRewards(){$("reward-output").innerHTML=table(["Sample card","Period charges","Sample fees (included)","Illustrative points"],statementRows(state).map(r=>[cardName(r.card),money(r.charges),money(r.fees),r.points]));}
 function renderReports(){
  const rows=categoryTotals(state),sum=rows.reduce((a,r)=>a+r.cents,0);
  $("report-output").innerHTML=`<div class="heading"><div><p class="eyebrow">${periodName(state.selected)}</p><h2>Category charge breakdown</h2></div><strong>${money(sum)}</strong></div>`+rows.map(r=>`<div class="report-row"><div>${esc(r.category)}<small>${r.count} sample record(s)</small></div><div class="progress" role="img" aria-label="${esc(r.category)} ${money(r.cents)}"><span style="width:${sum?r.cents/sum*100:0}%"></span></div><strong>${money(r.cents)}</strong></div>`).join("");
 }
-function renderHistory(){const filter=$("history-filter").value||"all";const events=state.history.map((event,i)=>({...event,seq:i+1})).filter(e=>filter==="all"||e.type===filter);$("history-output").innerHTML=table(["Sequence","Demo reference date","Type","Event"],events.map(e=>[e.seq,esc(e.date),esc(e.type),esc(e.text)]));}
+function renderHistory(){const filter=$("history-filter").value||"all";const events=state.history.map((event,i)=>({...event,seq:i+1})).filter(e=>filter==="all"||e.type===filter);$("history-output").innerHTML=table(["Sequence","Reference date","Type","Event"],events.map(e=>[e.seq,esc(e.date),esc(e.type),esc(e.text)]));}
 function render(){
  $("period").value=state.selected;$("reference").value=state.reference;
  ({dashboard:renderDashboard,cards:renderCards,usage:renderUsage,statements:renderStatements,transactions:renderTransactions,reminders:renderReminders,payments:renderPayments,recurring:renderRecurring,rewards:renderRewards,reports:renderReports,history:renderHistory})[view]();
@@ -76,7 +76,7 @@ function render(){
 function download(){const blob=new Blob([exportTransactions(state)],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download="cardatlas-sample-"+state.selected+".csv";document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast("Synthetic CSV downloaded; amounts are integer cents.");}
 $("period").innerHTML=PERIODS.map(p=>option(p.id,p.label)).join("");
 $("payment-card").innerHTML=CARDS.map(c=>option(c.id,c.nickname)).join("");$("payment-card").value=CARDS[0].id;
-$("tx-card").innerHTML=option("all","All demo cards")+CARDS.map(c=>option(c.id,c.nickname)).join("");$("tx-card").value="all";
+$("tx-card").innerHTML=option("all","All sample cards")+CARDS.map(c=>option(c.id,c.nickname)).join("");$("tx-card").value="all";
 $("tx-category").innerHTML=option("all","All categories")+CATEGORIES.map(c=>option(c,c)).join("");$("tx-category").value="all";
 $("quick").innerHTML=shortcuts.map(([id,icon,title,desc])=>`<button type="button" data-jump="${id}"><span aria-hidden="true">${icon}</span><strong>${title}</strong><small>${desc}</small></button>`).join("");
 $("period").addEventListener("change",e=>{state=selectPeriod(state,e.target.value);save();$("payment-error").textContent="";render();});
@@ -91,5 +91,5 @@ $("payment-form").addEventListener("submit",e=>{e.preventDefault();try{state=rec
 $("recurring-output").addEventListener("click",e=>{const btn=e.target.closest("[data-flag]");if(btn){state=toggleRecurring(state,btn.dataset.flag);save();renderRecurring();toast("Local sample recurring flag updated.");}});
 $("history-filter").addEventListener("change",renderHistory);
 $("export").addEventListener("click",download);
-$("reset").addEventListener("click",()=>{if(!window.confirm("Reset all local CardAtlas sample demo entries and flags?"))return;state=initialState();save();$("tx-search").value="";$("tx-card").value="all";$("tx-category").value="all";$("payment-amount").value="";$("payment-error").textContent="";$("history-filter").value="all";switchView("dashboard");toast("Demo records reset.");});
+$("reset").addEventListener("click",()=>{if(!window.confirm("Reset all local CardAtlas sample entries and flags?"))return;state=initialState();save();$("tx-search").value="";$("tx-card").value="all";$("tx-category").value="all";$("payment-amount").value="";$("payment-error").textContent="";$("history-filter").value="all";switchView("dashboard");toast("Sample records restored.");});
 switchView("dashboard");if(!storage)toast("Temporary browser session.");

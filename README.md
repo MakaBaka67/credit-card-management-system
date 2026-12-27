@@ -4,13 +4,13 @@
 
 A dependency-free, responsive open-source educational demo that illustrates card registry, sample statements, category analytics and simulated entry tracking. It uses fixed sample data. **Not a financial service, credit advice, payment processor, notification service, bank integration or actual account manager.** Never enter real card or financial information.
 
-[Open demo](https://vikram-pagadala.github.io/credit-card-management-system/) · [Discussions](https://github.com/Vikram-Pagadala/credit-card-management-system/discussions) · [Report a bug](https://github.com/Vikram-Pagadala/credit-card-management-system/issues)
+[Open workspace](https://vikram-pagadala.github.io/credit-card-management-system/) · [Discussions](https://github.com/Vikram-Pagadala/credit-card-management-system/discussions) · [Report a bug](https://github.com/Vikram-Pagadala/credit-card-management-system/issues)
 
 [Feature guide and walkthrough](GUIDE.md) · First visit opens the Quick guide; reopen from the workspace any time.
 
 ## Ten implemented workflows
 
-| Workflow | Functional demo |
+| Workflow | Functional workflow |
 |---|---|
 | Card registry | Three fixed sample card aliases with placeholder masked endings and limits. No full card numbers or credential input. |
 | Limits & utilization | Sample balance across fixed periods, limit difference and percentage; not credit scoring. |
@@ -36,7 +36,7 @@ npm start
 
 Open http://localhost:8000. Serve the files over HTTP because the interface uses local JavaScript modules.
 
-### Try the demo
+### Explore the workspace
 
 1. Inspect dashboard and three sample cards.
 2. Select November 2026 and see overdue sample statements relative to the fixed December 26 demo date.
@@ -65,3 +65,9 @@ MIT © 2026 Vikram Pagadala
 ## Dashboard analytics
 
 Dashboard charts show selected-period sample recorded entries versus outstanding charges, sample utilization for each card across all periods, and due-status counts against the demo reference date. These are local sample calculations, not credit advice or actual financial balances. The Share ideas on GitHub link opens the repository Discussions page.
+
+## Public workspace access and review planner
+
+Open the project homepage and use the public sample account **admin@cardatlas.com** / **Admin#3696**. This sign-in screen is a browser-only interface, not authorization or private storage. Do not enter real credentials, financial records, or personal information. Use Sign out to return to the homepage.
+
+On the dashboard, open **Review appointments & map** to plan a local review. Choose a topic, date, a half-hour time and online review or an illustrative desk; the workspace rejects a duplicate scheduled slot. Complete or cancel a review, inspect counts and restore example reviews. No real appointment or invitation is created. The map is schematic, not an operating branch or location service.

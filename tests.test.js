@@ -74,7 +74,10 @@ test("static assets and app controls exist; no full-number or bank credential fi
  const html=readFileSync(new URL("./index.html",import.meta.url),"utf8"), js=readFileSync(new URL("./app.js",import.meta.url),"utf8");
  for(const match of js.matchAll(/\$\("([\w-]+)"\)/g))assert.ok(html.includes(`id="${match[1]}"`),match[1]);
  assert.match(html,/href="mark.svg"/);assert.match(html,/type="module" src="app.js"/);
- assert.doesNotMatch(html,/<input[^>]+(?:card-number|cvv|password|bank-account)/i);
+ assert.doesNotMatch(html,/<input[^>]+(?:card-number|cvv|bank-account)/i);
+ assert.doesNotMatch(html.split('id="workspace-shell"')[1],/<input[^>]+password/i);
+ assert.match(html,/<input id="access-password" type="password" autocomplete="off" required>/);
+ assert.equal((html.match(/<input[^>]+type="password"/g)||[]).length,1);
 });
 test("entry module wires ten workflows, filters, demo payment, flag, history and reset via simulated DOM",async()=>{
  class E{constructor(id){this.id=id;this.value="";this.innerHTML="";this.textContent="";this.hidden=false;this.dataset={};this.events={};}addEventListener(n,f){this.events[n]=f;}setAttribute(){}removeAttribute(){}emit(event,target=this){this.events[event]?.({target,preventDefault(){}});}}
@@ -118,4 +121,62 @@ test("dashboard charts reconcile sample charges and due counts, update after a s
  assert.equal(next.selected.paid,chart.selected.paid+1001);
  assert.equal(next.selected.outstanding,chart.selected.outstanding-1001);
  assert.equal(next.usage[0].balance,chart.usage[0].balance-1001);
+});
+
+test('public workspace entry and sample slot rules',async()=>{
+ const M=await import('./workspace.mjs');
+ assert.equal(M.credentialsMatch(' Admin@cardatlas.com ','Admin#3696','cardatlas'),true);
+ assert.equal(M.credentialsMatch('admin@cardatlas.com','wrong','cardatlas'),false);
+ assert.equal(M.credentialsMatch('person@example.com','Admin#3696','cardatlas'),false);
+ const topics=['First review','Second review','Third review'],now=new Date(2027,2,1,10),today=M.dayOffset(0,now);
+ const rows=M.seedReviews(topics,now);
+ assert.equal(today,'2027-03-01');assert.equal(rows.length,3);
+ assert.deepEqual(M.reviewCounts(rows,today),{upcoming:2,scheduled:2,completed:1,cancelled:0});
+ assert.equal(M.validDate('2027-02-29'),false);
+ const added=M.scheduleReview(rows,{topic:topics[0],date:'2027-03-05',time:'09:00',channel:'Online review'},topics,today);
+ assert.equal(added.length,4);assert.equal(rows.length,3);
+ assert.throws(()=>M.scheduleReview(added,{topic:topics[1],date:'2027-03-05',time:'09:00',channel:'Online review'},topics,today),/reserved/);
+ assert.throws(()=>M.scheduleReview(rows,{topic:topics[1],date:'2027-02-28',time:'09:00',channel:'Online review'},topics,today),/Choose/);
+ const cancelled=M.setReviewStatus(added,added[3].id,'Cancelled');
+ assert.equal(cancelled[3].status,'Cancelled');
+ assert.throws(()=>M.setReviewStatus(cancelled,added[3].id,'Completed'),/no longer/);
+ assert.deepEqual(M.restoreReviews(JSON.stringify(cancelled),topics,now),cancelled);
+ assert.deepEqual(M.restoreReviews('[{"id":1,"topic":"<script>"}]',topics,now),rows);
+});
+test('workspace form, sign-out, planner transitions, persistence and reset via DOM controls',async()=>{
+ const {initWorkspace}=await import('./workspace.mjs');
+ class El{
+   constructor(id=''){this.id=id;this.hidden=false;this.value='';this.children=[];this.dataset={};this.events={};this.textContent='';this.classList={toggle(){}};}
+   setAttribute(){} addEventListener(type,fn){this.events[type]=fn} focus(){} scrollIntoView(){} append(...children){this.children.push(...children)}
+   replaceChildren(...children){this.children=children;if(children[0]?.value)this.value=children[0].value}
+   fire(type){this.events[type]?.({preventDefault(){}})}
+ }
+ const ids=['access-home','workspace-shell','access-form','access-email','access-password','access-error','access-signout','main','review-topic','review-channel','review-time','review-date','review-status','review-counts','review-list','review-form','review-reset','review-planner','planner-link'];
+ const els=new Map(ids.map(id=>[id,new El(id)])),el=id=>els.get(id);
+ el('access-home').dataset={product:'cardatlas',topics:'["A","B","C"]'};el('workspace-shell').hidden=true;
+ let eventCount=0;
+ const doc={getElementById:el,createElement:()=>new El(),querySelector:()=>null,dispatchEvent(){eventCount++;}};
+ const memory=()=>{const map=new Map();return {getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)};};
+ const win={localStorage:memory(),sessionStorage:memory(),location:{hash:''},addEventListener(){},confirm:()=>true,scrollTo(){},setTimeout(){}};
+ initWorkspace(doc,win);
+ assert.equal(el('workspace-shell').hidden,true);assert.equal(el('access-home').hidden,false);
+ el('access-email').value='admin@cardatlas.com';el('access-password').value='Invalid';el('access-form').fire('submit');
+ assert.equal(el('workspace-shell').hidden,true);assert.match(el('access-error').textContent,/public workspace account/);
+ el('access-password').value='Admin#3696';el('access-form').fire('submit');
+ assert.equal(el('workspace-shell').hidden,false);assert.equal(el('access-home').hidden,true);assert.equal(el('access-password').value,'');assert.equal(eventCount,1);
+ assert.equal(win.sessionStorage.getItem('cardatlas-public-access-v1'),'1');
+ assert.ok(el('review-list').children.length>=3);
+ el('review-form').fire('submit');
+ assert.equal(el('review-list').children.length,4);
+ assert.match(el('review-status').textContent,/No invitation sent/);
+ assert.equal(JSON.parse(win.localStorage.getItem('cardatlas-reviews-v1')).length,4);
+ el('review-form').fire('submit');
+ assert.equal(el('review-list').children.length,4);assert.match(el('review-status').textContent,/already reserved/);
+ const scheduled=el('review-list').children.find(row=>row.children[1]);
+ scheduled.children[1].children[0].fire('click');
+ assert.match(el('review-status').textContent,/Completed local review/);
+ el('review-reset').fire('click');assert.equal(el('review-list').children.length,3);
+ el('access-signout').fire('click');
+ assert.equal(el('workspace-shell').hidden,true);assert.equal(el('access-home').hidden,false);assert.equal(win.sessionStorage.getItem('cardatlas-public-access-v1'),null);
+ const stored=win.localStorage.getItem('cardatlas-reviews-v1');assert.ok(stored);assert.doesNotMatch(stored,/Admin#3696|admin@/i);
 });

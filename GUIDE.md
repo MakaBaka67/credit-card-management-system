@@ -37,3 +37,9 @@ Use sample records only. Nothing is connected to a real production data service.
 ## Dashboard analytics
 
 Dashboard charts show selected-period sample recorded entries versus outstanding charges, sample utilization for each card across all periods, and due-status counts against the demo reference date. These are local sample calculations, not credit advice or actual financial balances. The Share ideas on GitHub link opens the repository Discussions page.
+
+## Public workspace access and review planner
+
+Open the project homepage and use the public sample account **admin@cardatlas.com** / **Admin#3696**. This sign-in screen is a browser-only interface, not authorization or private storage. Do not enter real credentials, financial records, or personal information. Use Sign out to return to the homepage.
+
+On the dashboard, open **Review appointments & map** to plan a local review. Choose a topic, date, a half-hour time and online review or an illustrative desk; the workspace rejects a duplicate scheduled slot. Complete or cancel a review, inspect counts and restore example reviews. No real appointment or invitation is created. The map is schematic, not an operating branch or location service.

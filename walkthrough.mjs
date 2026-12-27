@@ -2,7 +2,7 @@ export const GUIDE_KEY="cardatlas-guide-seen-v1";
 export const STEPS=[
   {
     "title": "Welcome to CardAtlas",
-    "body": "Explore the portfolio overview, statement period and demo reference date, plus ten workflow shortcuts. Only sample records are used. Do not enter actual card, banking or financial information.",
+    "body": "Explore the portfolio overview, statement period and reference date, plus ten workflow shortcuts. Only sample records are used. Do not enter actual card, banking or financial information.",
     "selector": "nav [data-view=\"dashboard\"]"
   },
   {
@@ -17,7 +17,7 @@ export const STEPS=[
   },
   {
     "title": "Inspect due reminders",
-    "body": "In Due reminders, adjust the demo reference date to see cleared, upcoming, due and overdue examples. No messages, alarms or background reminders are sent.",
+    "body": "In Due reminders, adjust the reference date to see cleared, upcoming, due and overdue examples. No messages, alarms or background reminders are sent.",
     "selector": "nav [data-view=\"reminders\"]"
   },
   {
@@ -32,7 +32,7 @@ export const STEPS=[
   },
   {
     "title": "Analyze reports and history",
-    "body": "Open Reports & export to view category totals and download sample CSV with integer cents. Demo history filters local activity; Reset demo restores the sample data.",
+    "body": "Open Reports & export to view category totals and download sample CSV with integer cents. Activity history filters local activity; Restore sample records restores the sample data.",
     "selector": "nav [data-view=\"reports\"]"
   }
 ];
@@ -64,12 +64,12 @@ export function initWalkthrough(doc=document, store=globalThis.localStorage) {
     const target=doc.querySelector(STEPS[index].selector);
     if(target)returnFocus=target;
     close();
-    if(target){target.click();target.focus();}
+    if(target){const menu=byId("workspace-menu");if(target.closest?.("#workspace-nav")&&menu?.getAttribute("aria-expanded")==="false")menu.click();target.click();target.focus();}
   });
   dialog.addEventListener("cancel",event=>{event.preventDefault();close();});
   dialog.addEventListener("close",()=>{markSeen();returnFocus.focus();});
   let seen=false;try{seen=store?.getItem(GUIDE_KEY)==="seen";}catch{/* still open for current visit */}
-  if(!seen)open();
+  if(!seen){if(doc.getElementById('workspace-shell')?.hidden&&typeof doc.addEventListener==='function')doc.addEventListener('workspace:enter',open,{once:true});else open();}
   return {open,close};
 }
 if(typeof document!=="undefined"){

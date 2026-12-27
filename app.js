@@ -39,7 +39,10 @@ function renderDashboard(){
  renderCardInsights();
  const sums=statementRows(state).reduce((a,r)=>({charges:a.charges+r.charges,outstanding:a.outstanding+r.outstanding,paid:a.paid+r.paid}),{charges:0,outstanding:0,paid:0});
  const due=dueRows().filter(row=>row.kind==="overdue"||row.kind==="soon").length;
- $("metrics").innerHTML=[["Selected charges",money(sums.charges),"Sample period charges"],["Demo outstanding",money(sums.outstanding),"Selected period only"],["Recorded entries",money(sums.paid),"No actual payment"],["Due / overdue",due,"Across sample periods"]].map((m,i)=>`<article class="metric ${i===1?"highlight":""}"><span>${m[0]}</span><strong>${m[1]}</strong><small>${m[2]}</small></article>`).join("");
+ const priorId=PERIODS[PERIODS.findIndex(p=>p.id===state.selected)-1]?.id;
+ const prior=priorId?CARDS.reduce((a,c)=>{const r=statement(state,c.id,priorId);return {charges:a.charges+r.charges,outstanding:a.outstanding+r.outstanding,paid:a.paid+r.paid}}, {charges:0,outstanding:0,paid:0}):null;
+ const comparison=k=>prior?' · prior '+money(prior[k]):' · prior unavailable';
+ $("metrics").innerHTML=[["Selected charges",money(sums.charges),"Sample period charges"+comparison("charges")],["Demo outstanding",money(sums.outstanding),"Selected period only"+comparison("outstanding")],["Recorded entries",money(sums.paid),"No actual payment"+comparison("paid")],["Due / overdue",due,"Across sample periods"]].map((m,i)=>`<article class="metric ${i===1?"highlight":""}"><span>${m[0]}</span><strong>${m[1]}</strong><small>${m[2]}</small></article>`).join("");
  $("dash-cards").innerHTML=CARDS.map(c=>cardHTML(c,true)).join("");
  const open=dueRows().filter(r=>r.outstanding>0).slice(0,4);
  $("dash-reminders").innerHTML=open.map(r=>`<div class="row"><div><strong>${cardName(r.card)} · ${periodName(r.period)}</strong><small>${r.due} · ${money(r.outstanding)}</small></div>${badge(r)}</div>`).join("")||"<p>No sample outstanding statements.</p>";

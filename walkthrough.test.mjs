@@ -33,7 +33,7 @@ test("guide still works when browser storage is blocked",()=>{
 
 test("HTML entry loads walkthrough and every feature target exists", async()=>{
  const html=readFileSync(new URL("./index.html",import.meta.url),"utf8");
- assert.match(html,/type="module" src="\.\/walkthrough\.mjs\?v=20261227-r2"/);
+ assert.match(html,/type="module" src="\.\/walkthrough\.mjs\?v=20261227-guide1"/);
  for(const step of STEPS){
   const match=step.selector.match(/\[(.+)\]/);
   assert.ok(match && html.includes(match[1]),step.selector);
@@ -63,4 +63,22 @@ test("original local illustration and responsive chart layout are wired to the e
  assert.match(html,/https:\/\/github\.com\/Vikram-Pagadala\/[^"\/]+\/discussions/);
  assert.match(css,/\.insights\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
  assert.match(css,/@media\(max-width:\d+px\)\{[^\n]*\.insights\{grid-template-columns:1fr\}/);
+});
+
+test('non-modal guide navigates workflow and spotlights controls without clicking them',()=>{
+ const source=readFileSync(new URL('./index.html',import.meta.url),'utf8');
+ const map=new Map([...source.matchAll(/id="([^"]+)"/g)].map(m=>[m[1],{
+  open:false,style:{},events:{},focus(){},addEventListener(e,f){this.events[e]=f;},click(){this.events.click?.();},
+  show(){this.open=true},showModal(){throw Error('modal would block spotlight')},close(){this.open=false;this.events.close?.()},getBoundingClientRect(){return {top:650,bottom:750}}
+ }]));
+ let route='',targetClicks=0,scrolls=0;const classes=new Set();
+ const target={classList:{add:n=>classes.add(n),remove:n=>classes.delete(n)},getBoundingClientRect:()=>({top:80,bottom:124,left:20,width:160}),getClientRects:()=>[{}],scrollIntoView(){scrolls++},focus(){},click(){targetClicks++}};
+ const doc={getElementById:id=>map.get(id),querySelector:s=>s.startsWith('nav ')?{click(){route=s}}:target,
+ defaultView:{setTimeout:fn=>fn(),clearTimeout(){},innerWidth:390,innerHeight:800,scrollBy(){}},
+ body:{append(){}},createElement:()=>({style:{},setAttribute(){},remove(){}}),addEventListener(){}};
+ initWalkthrough(doc,{getItem:()=>null,setItem(){}});
+ assert.equal(route,STEPS[0].selector);assert.ok(classes.has('guide-spotlight-target'));assert.equal(scrolls,1);
+ map.get('walkthrough-next').click();assert.equal(route,STEPS[1].selector);
+ map.get('walkthrough-back').click();assert.equal(route,STEPS[0].selector);
+ map.get('walkthrough-explore').click();assert.equal(targetClicks,0);assert.equal(classes.size,0);
 });

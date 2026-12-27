@@ -73,7 +73,7 @@ test("storage validates records, preserves valid changes and resets tampering",(
 test("static assets and app controls exist; no full-number or bank credential fields",()=>{
  const html=readFileSync(new URL("./index.html",import.meta.url),"utf8"), js=readFileSync(new URL("./app.js",import.meta.url),"utf8");
  for(const match of js.matchAll(/\$\("([\w-]+)"\)/g))assert.ok(html.includes(`id="${match[1]}"`),match[1]);
- assert.match(html,/href="mark.svg"/);assert.match(html,/type="module" src="app.js"/);
+ assert.match(html,/href="mark.svg"/);assert.match(html,/type="module" src="app\.js\?v=20261227-r2"/);
  assert.doesNotMatch(html,/<input[^>]+(?:card-number|cvv|bank-account)/i);
  assert.doesNotMatch(html.split('id="workspace-shell"')[1],/<input[^>]+password/i);
  assert.match(html,/<input id="access-password" type="password" autocomplete="off" required>/);
